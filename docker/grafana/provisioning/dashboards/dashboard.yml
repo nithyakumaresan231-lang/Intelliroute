@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: IntelliRoute Dashboards
+    orgId: 1
+    folder: IntelliRoute
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

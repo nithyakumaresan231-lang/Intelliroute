@@ -1,0 +1,64 @@
+# Python & Virtual Environments
+.venv/
+/venv/
+/env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Node.js & Frontend Build Artifacts
+node_modules/
+frontend/dist/
+frontend/.vite/
+/dist/
+/build/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+*.pem
+*.key
+
+# Databases & Persistent Data
+*.db
+*.sqlite
+*.sqlite3
+*.rdb
+*.aof
+/pgdata/
+
+# Logs & Temporary Files
+*.log
+/logs/
+/tmp/
+/temp/
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# Cache & Model Files
+.cache/
+*.gguf
+*.ggml
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.onnx
+/models/
+ollama_models/
+
+# IDE
+.vscode/
+.idea/

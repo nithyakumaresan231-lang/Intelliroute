@@ -1,0 +1,278 @@
+{
+  "run_id": "bench_controlled_20261221T053656Z",
+  "generated_at": "2026-12-21T05:36:56.213872+00:00",
+  "suite_name": "controlled",
+  "mode": "controlled",
+  "status": "completed",
+  "environment": {
+    "captured_at": "2026-12-21T05:36:52.658303+00:00",
+    "os": "Windows",
+    "platform_release": "11",
+    "machine": "AMD64",
+    "python_version": "3.12.10",
+    "cpu_count_logical": 12,
+    "cpu_count_physical": 6,
+    "host_ram_total_mb": 15599,
+    "docker_stats_available": false,
+    "docker_stats_reason": "disabled",
+    "container_snapshots": []
+  },
+  "target_config": {
+    "target_base_url": "http://localhost:8000/api/v1",
+    "model": "llama3.2:1b",
+    "routing_model": "auto",
+    "max_tokens": 24,
+    "latency_requests": 3,
+    "throughput_requests": 4,
+    "throughput_concurrency": 2,
+    "concurrency_levels": [
+      1,
+      2,
+      4
+    ]
+  },
+  "summary": {
+    "total_requests_executed": 0,
+    "successful_requests": 0,
+    "failed_requests": 0,
+    "overall_success_rate_percent": null,
+    "e2e_avg_ms": null,
+    "e2e_p50_ms": null,
+    "e2e_p95_ms": null,
+    "e2e_p99_ms": null,
+    "provider_gen_p50_ms": null,
+    "throughput_rps": null
+  },
+  "api_correctness": null,
+  "latency": null,
+  "throughput": null,
+  "concurrency": null,
+  "reliability": {
+    "mode": "controlled_mock_failure_injection",
+    "total_scenarios": 6,
+    "passed_scenarios": 6,
+    "failed_scenarios": 0,
+    "scenarios": [
+      {
+        "scenario": "retry_transient_failure_recovery",
+        "passed": true,
+        "duration_ms": 61.44,
+        "detail": "Recovered on attempt 3/3 with final status=succeeded.",
+        "observations": {
+          "attempts": 3,
+          "status": "succeeded"
+        }
+      },
+      {
+        "scenario": "circuit_breaker_open_half_open_recovery",
+        "passed": true,
+        "duration_ms": 6.91,
+        "detail": "Transitions: closed -> open (rejected=True) -> half_open -> closed; db_state=healthy.",
+        "observations": {
+          "after_1_failure": "closed",
+          "after_2_failures": "open",
+          "open_rejected": true,
+          "trial_state": "half_open",
+          "recovered_state": "closed"
+        }
+      },
+      {
+        "scenario": "automatic_fallback_to_secondary_model",
+        "passed": true,
+        "duration_ms": 348.16,
+        "detail": "original=primary-m1, selected=secondary-m2, fallback_used=True.",
+        "observations": {
+          "original_model": "primary-m1",
+          "selected_model": "secondary-m2",
+          "fallback_used": true
+        }
+      },
+      {
+        "scenario": "redis_unavailable_fail_open_and_fail_closed",
+        "passed": true,
+        "duration_ms": 2.24,
+        "detail": "fail_open allowed=True bypassed=True; fail_closed raised 503=True.",
+        "observations": {
+          "fail_open_allowed": true,
+          "fail_closed_503": true
+        }
+      },
+      {
+        "scenario": "provider_timeout_504_after_retry_exhaustion",
+        "passed": true,
+        "duration_ms": 57.47,
+        "detail": "ProviderTimeoutError raised=True after 3 retry attempts.",
+        "observations": {
+          "timeout_error_504": true,
+          "attempts": 3
+        }
+      },
+      {
+        "scenario": "permanent_error_skips_retries",
+        "passed": true,
+        "duration_ms": 6.88,
+        "detail": "ModelUnavailableError raised=True in 1 attempt (0 retries).",
+        "observations": {
+          "error_raised": true,
+          "attempts": 1
+        }
+      }
+    ]
+  },
+  "routing_evaluation": {
+    "synthetic_total": 3,
+    "synthetic_passed": 3,
+    "synthetic_scenarios": [
+      {
+        "scenario_id": "healthy_multi_model_differentiation",
+        "title": "Healthy Synthetic Fleet: Adaptive vs Fixed Priority vs Round Robin",
+        "is_synthetic": true,
+        "simulation_label": "SYNTHETIC_MULTI_MODEL_SIMULATION",
+        "passed": true,
+        "assertion_summary": "Adaptive picked lowest-latency fast model; fixed_priority picked priority=1; round_robin rotated all 3.",
+        "policy_outcomes": [
+          {
+            "policy": "adaptive",
+            "selected_model": "synth-fast-1b",
+            "candidate_scores": {
+              "synth-fast-1b": 0.9221,
+              "synth-balanced-3b": 0.7592,
+              "synth-heavy-7b": 0.6109
+            },
+            "excluded_models": {},
+            "sequence": [],
+            "explanation": "Selected 'synth-fast-1b' via adaptive policy (score=0.9221 vs runner-up 'synth-balanced-3b' score=0.7592; components: resource=0.859, latency=0.870, reliability=1.000, priority=0.980)."
+          },
+          {
+            "policy": "fixed_priority",
+            "selected_model": "synth-balanced-3b",
+            "candidate_scores": {},
+            "excluded_models": {},
+            "sequence": [],
+            "explanation": "Selected 'synth-balanced-3b' via fixed_priority policy (lowest configured priority=1 among 3 eligible candidates)."
+          },
+          {
+            "policy": "round_robin",
+            "selected_model": "synth-balanced-3b",
+            "candidate_scores": {},
+            "excluded_models": {},
+            "sequence": [
+              "synth-balanced-3b",
+              "synth-fast-1b",
+              "synth-heavy-7b"
+            ],
+            "explanation": "Rotated cleanly across ['synth-balanced-3b', 'synth-fast-1b', 'synth-heavy-7b']."
+          }
+        ]
+      },
+      {
+        "scenario_id": "constrained_memory_and_degraded_history",
+        "title": "Low RAM (3200 MB) + Degraded Model Shift",
+        "is_synthetic": true,
+        "simulation_label": "SYNTHETIC_MULTI_MODEL_SIMULATION",
+        "passed": true,
+        "assertion_summary": "synth-heavy-7b excluded for insufficient RAM; adaptive avoided degraded synth-fast-1b and selected synth-balanced-3b.",
+        "policy_outcomes": [
+          {
+            "policy": "adaptive",
+            "selected_model": "synth-balanced-3b",
+            "candidate_scores": {
+              "synth-balanced-3b": 0.7372,
+              "synth-fast-1b": 0.5605
+            },
+            "excluded_models": {
+              "synth-heavy-7b": [
+                "Estimated memory (6144 MB) exceeds available RAM headroom (2944 MB)."
+              ]
+            },
+            "sequence": [],
+            "explanation": "Selected 'synth-balanced-3b' via adaptive policy (score=0.7372 vs runner-up 'synth-fast-1b' score=0.5605; components: resource=0.398, latency=0.677, reliability=1.000, priority=0.990)."
+          },
+          {
+            "policy": "fixed_priority",
+            "selected_model": "synth-balanced-3b",
+            "candidate_scores": {},
+            "excluded_models": {
+              "synth-heavy-7b": [
+                "Estimated memory (6144 MB) exceeds available RAM headroom (2944 MB)."
+              ]
+            },
+            "sequence": [],
+            "explanation": "Selected 'synth-balanced-3b' via fixed_priority policy (lowest configured priority=1 among 2 eligible candidates)."
+          },
+          {
+            "policy": "round_robin",
+            "selected_model": "synth-fast-1b",
+            "candidate_scores": {},
+            "excluded_models": {
+              "synth-heavy-7b": [
+                "Estimated memory (6144 MB) exceeds available RAM headroom (2944 MB)."
+              ]
+            },
+            "sequence": [
+              "synth-fast-1b",
+              "synth-balanced-3b"
+            ],
+            "explanation": "Rotated eligible candidates ['synth-fast-1b', 'synth-balanced-3b']."
+          }
+        ]
+      },
+      {
+        "scenario_id": "determinism_tie_break_and_disabled_exclusion",
+        "title": "Deterministic Tie-Breaking & Disabled Model Exclusion",
+        "is_synthetic": true,
+        "simulation_label": "SYNTHETIC_MULTI_MODEL_SIMULATION",
+        "passed": true,
+        "assertion_summary": "Equal-score tie broken deterministically toward 'synth-alpha' across repeats; disabled higher-priority model excluded.",
+        "policy_outcomes": [
+          {
+            "policy": "adaptive",
+            "selected_model": "synth-alpha",
+            "candidate_scores": {
+              "synth-alpha": 0.7123,
+              "synth-beta": 0.7123
+            },
+            "excluded_models": {
+              "synth-gamma-disabled": [
+                "Model is disabled in the registry."
+              ]
+            },
+            "sequence": [],
+            "explanation": "Selected 'synth-alpha' via adaptive policy (score=0.7123 vs runner-up 'synth-beta' score=0.7123; components: resource=0.843, latency=0.500, reliability=0.620, priority=0.990)."
+          }
+        ]
+      }
+    ],
+    "live_runs": [],
+    "live_limitation_note": "Live Ollama deployment currently registers a single model (llama3.2:1b). All three policies therefore resolve to llama3.2:1b in live calls; multi-model selection differences above are verified strictly via synthetic fixtures."
+  },
+  "resources": {
+    "idle": {
+      "phase": "idle",
+      "measurement_scope": "host_psutil",
+      "sample_count": 3,
+      "duration_seconds": 3.031,
+      "cpu_avg_percent": 2.57,
+      "cpu_peak_percent": 7.7,
+      "memory_used_avg_mb": 13329.0,
+      "memory_used_peak_mb": 13336,
+      "memory_available_min_mb": 2262,
+      "memory_total_mb": 15599,
+      "gpu_available": true,
+      "gpu_status_reason": "nvidia-smi",
+      "gpu_utilization_avg_percent": 0.0,
+      "gpu_memory_used_peak_mb": 0,
+      "gpu_memory_total_mb": 6144
+    },
+    "under_load": null,
+    "cpu_delta_avg_percent": null,
+    "memory_delta_peak_mb": null,
+    "gpu_note": "NVIDIA GPU telemetry measured via nvidia-smi.",
+    "container_snapshots_after": []
+  },
+  "limitations": [
+    "Benchmark reports are stored independently in benchmarks/reports/ rather than mixing benchmark metadata into analytics queries.",
+    "Live Ollama runs currently operate against a single registered model (llama3.2:1b); multi-model routing differences are measured via synthetic fixtures.",
+    "Locust was not installed and is omitted; native httpx.AsyncClient + asyncio provides bounded async load generation without extra dependencies."
+  ]
+}

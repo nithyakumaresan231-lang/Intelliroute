@@ -1,0 +1,12 @@
+# Optional NVIDIA GPU override for Docker Desktop with GPU passthrough enabled.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build -d
+
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
